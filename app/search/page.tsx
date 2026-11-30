@@ -209,12 +209,21 @@ function SearchContent() {
             </div>
           </div>
 
-          <Link
-            href="/evaluate"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#FF7900] hover:bg-[#e56d00] text-white text-sm font-bold transition self-start"
-          >
-            + Évaluer un talent
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 self-start">
+            <Link
+              href="/evaluate?mode=create"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-900 bg-white hover:border-[#FF7900] hover:text-[#FF7900] text-gray-900 text-sm font-bold transition"
+            >
+              + Ajouter un talent
+            </Link>
+
+            <Link
+              href="/evaluate"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#FF7900] hover:bg-[#e56d00] text-white text-sm font-bold transition"
+            >
+              + Évaluer un talent
+            </Link>
+          </div>
         </div>
 
         {/* Barre de recherche + Filtre bilingue */}

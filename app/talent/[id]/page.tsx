@@ -3,6 +3,8 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import OdcNavbar from '@/components/OdcNavbar';
+import VideoPitchPlayer from '@/components/VideoPitchPlayer';
+import VideoPitchForm from '@/components/VideoPitchForm';
 
 interface TalentRecord {
   id: string | number;
@@ -22,6 +24,7 @@ interface TalentRecord {
   tags?: string[];
   trainer_note?: string;
   pitch_text?: string;
+  video_pitch_url?: string | null;
   badges?: { title: string; date: string }[];
 }
 
@@ -78,6 +81,7 @@ function build360Profile(talent: TalentRecord, idStr: string) {
         ];
 
   return {
+    id: safeId,
     fullName: talent.full_name || 'Talent ODC',
     roleTitle: talent.role_title || 'Développeur / Talent numérique',
     trackLabel: talent.track_label || 'Parcours intensif',
@@ -95,6 +99,7 @@ function build360Profile(talent: TalentRecord, idStr: string) {
     pitchText:
       talent.pitch_text ||
       `Bonjour, je suis ${talent.full_name || 'talent ODC'}, formé à Orange Digital Center sur des projets concrets orientés produit, collaboration agile et impact utilisateur.`,
+    videoPitchUrl: talent.video_pitch_url ?? null,
     tags,
     axes,
     badges,
@@ -215,6 +220,7 @@ function Talent360Content() {
     return '';
   }, [params?.id]);
 
+  const [talentsList, setTalentsList] = useState<TalentRecord[]>([]);
   const [talent, setTalent] = useState<TalentRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
@@ -248,6 +254,8 @@ function Talent360Content() {
           : Array.isArray(json?.data)
           ? json.data
           : [];
+
+        setTalentsList(list);
 
         const targetNorm = normalizeId(resolvedId);
         const found = targetNorm
@@ -301,6 +309,22 @@ function Talent360Content() {
     };
   }, [resolvedId]);
 
+  const { prevTalent, nextTalent, currentIndex } = useMemo(() => {
+    if (!talentsList.length || !resolvedId) {
+      return { prevTalent: null, nextTalent: null, currentIndex: -1 };
+    }
+    const targetNorm = normalizeId(resolvedId);
+    const idx = talentsList.findIndex((item) => normalizeId(item?.id) === targetNorm);
+    if (idx === -1) {
+      return { prevTalent: null, nextTalent: null, currentIndex: -1 };
+    }
+    return {
+      prevTalent: idx > 0 ? talentsList[idx - 1] : null,
+      nextTalent: idx < talentsList.length - 1 ? talentsList[idx + 1] : null,
+      currentIndex: idx,
+    };
+  }, [talentsList, resolvedId]);
+
   const profile = useMemo(
     () => (talent ? build360Profile(talent, String(resolvedId)) : null),
     [talent, resolvedId]
@@ -308,17 +332,51 @@ function Talent360Content() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
-      <OdcNavbar />
+      <OdcNavbar forceActive="cartographie" />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <button
-          type="button"
-          onClick={() => router.push('/search')}
-          className="text-sm font-medium text-gray-800 hover:text-[#FF7900] transition mb-6 inline-flex items-center gap-1.5"
-        >
-          <span>←</span>
-          <span>Retour aux résultats</span>
-        </button>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => router.push('/search')}
+            className="text-sm font-medium text-gray-800 hover:text-[#FF7900] transition inline-flex items-center gap-1.5"
+          >
+            <span>←</span>
+            <span>Retour aux résultats</span>
+          </button>
+
+          {talentsList.length > 0 && currentIndex !== -1 && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-gray-500 mr-2">
+                Candidat {currentIndex + 1} / {talentsList.length}
+              </span>
+
+              <button
+                type="button"
+                disabled={!prevTalent}
+                onClick={() =>
+                  prevTalent &&
+                  router.push(`/talent/${encodeURIComponent(String(prevTalent.id))}`)
+                }
+                className="px-3.5 py-2 border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:border-[#FF7900] hover:text-[#FF7900] disabled:opacity-40 disabled:pointer-events-none transition"
+              >
+                ← Précédent
+              </button>
+
+              <button
+                type="button"
+                disabled={!nextTalent}
+                onClick={() =>
+                  nextTalent &&
+                  router.push(`/talent/${encodeURIComponent(String(nextTalent.id))}`)
+                }
+                className="px-4 py-2 bg-[#FF7900] hover:bg-[#e56d00] text-white text-xs font-bold disabled:opacity-40 disabled:pointer-events-none transition"
+              >
+                Candidat suivant →
+              </button>
+            </div>
+          )}
+        </div>
 
         {notice && (
           <div className="mb-6 p-3.5 rounded-lg border border-orange-200 bg-orange-50 text-xs font-semibold text-gray-800">
@@ -519,14 +577,41 @@ function Talent360Content() {
             )}
 
             {activeTab === 'pitch' && (
-              <section className="bg-white border border-gray-200 p-6 space-y-4">
+              <section className="bg-white border border-gray-200 p-6 space-y-6">
                 <div className="flex items-center justify-between gap-4">
                   <h2 className="text-xl font-extrabold text-gray-900">Pitch de présentation</h2>
                   <span className="text-xs font-bold text-[#FF7900]">Profil 360°</span>
                 </div>
+
                 <p className="text-sm text-gray-700 leading-relaxed bg-gray-50 p-4 border border-gray-200">
                   {profile.pitchText}
                 </p>
+
+                <div className="space-y-3 pt-2 border-t border-gray-100">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-extrabold text-gray-900">Pitch Vidéo</h3>
+                    {profile.videoPitchUrl && (
+                      <a
+                        href={profile.videoPitchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-bold text-[#FF7900] hover:underline"
+                      >
+                        Ouvrir le lien ↗
+                      </a>
+                    )}
+                  </div>
+
+                  <VideoPitchPlayer
+                    url={profile.videoPitchUrl}
+                    talentName={profile.fullName}
+                  />
+
+                  <VideoPitchForm
+                    talentId={profile.id}
+                    initialUrl={profile.videoPitchUrl}
+                  />
+                </div>
               </section>
             )}
           </div>

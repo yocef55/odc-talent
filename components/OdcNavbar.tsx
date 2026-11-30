@@ -1,94 +1,65 @@
 'use client';
 
-import React from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
-export function OrangeIcon({ sizeClass = 'w-11 h-11' }: { sizeClass?: string }) {
-  return (
-    <div
-      className={`${sizeClass} bg-[#FF7900] flex items-end justify-start p-1.5 flex-shrink-0 select-none rounded-sm shadow-sm`}
-      aria-label="Groupe Orange"
-    >
-      <span className="text-white font-bold text-[11px] leading-none tracking-tight">
-        orange
-      </span>
-    </div>
-  );
+interface OdcNavbarProps {
+  forceActive?: 'talents' | 'cartographie' | 'evaluate';
 }
 
-export default function OdcNavbar() {
-  const router = useRouter();
+export default function OdcNavbar({ forceActive }: OdcNavbarProps) {
   const pathname = usePathname();
 
-  const isTalentsActive =
-    pathname?.startsWith('/search') || pathname?.startsWith('/talent');
-  const isCartographyActive = pathname?.startsWith('/cartography');
-  const isEvaluateActive = pathname?.startsWith('/evaluate');
+  const isCartographieActive =
+    forceActive === 'cartographie' ||
+    pathname?.startsWith('/cartographie') ||
+    pathname?.startsWith('/talent');
 
-  const handleLogout = () => {
-    router.push('/');
-  };
+  const isEvaluateActive =
+    !isCartographieActive &&
+    (forceActive === 'evaluate' || pathname?.startsWith('/evaluate'));
+
+  const isTalentsActive =
+    !isCartographieActive &&
+    !isEvaluateActive &&
+    (forceActive === 'talents' || pathname === '/search' || pathname === '/');
 
   return (
-    <header className="bg-black text-white px-6 md:px-10 h-20 flex items-center justify-between border-b border-zinc-900">
-      <div
-        className="flex items-center gap-3.5 cursor-pointer"
-        onClick={() => router.push('/search')}
-      >
-        <OrangeIcon sizeClass="w-11 h-11" />
-        <span className="text-lg md:text-xl font-bold tracking-tight text-white">
-          Orange Digital Center
-        </span>
-      </div>
-
-      <nav className="hidden md:flex items-center gap-8 h-full text-sm font-semibold">
-        <button
-          type="button"
-          onClick={() => router.push('/search')}
-          className={`h-full flex items-center border-b-[3px] transition ${
+    <header className="bg-black text-white">
+      <nav className="mx-auto flex h-14 max-w-6xl items-center justify-center gap-8 px-4 text-sm font-semibold">
+        <Link
+          href="/search"
+          className={`flex h-full items-center border-b-2 transition ${
             isTalentsActive
-              ? 'text-[#FF7900] border-[#FF7900]'
-              : 'text-white border-transparent hover:text-[#FF7900]'
+              ? 'border-[#FF7900] text-[#FF7900]'
+              : 'border-transparent text-white hover:text-[#FF7900]'
           }`}
         >
           Talents
-        </button>
+        </Link>
 
-        <button
-          type="button"
-          onClick={() => router.push('/cartography')}
-          className={`h-full flex items-center border-b-[3px] transition ${
-            isCartographyActive
-              ? 'text-[#FF7900] border-[#FF7900]'
-              : 'text-white border-transparent hover:text-[#FF7900]'
+        <Link
+          href="/talent"
+          className={`flex h-full items-center border-b-2 transition ${
+            isCartographieActive
+              ? 'border-[#FF7900] text-[#FF7900]'
+              : 'border-transparent text-white hover:text-[#FF7900]'
           }`}
         >
           Cartographie
-        </button>
+        </Link>
 
-        <button
-          type="button"
-          onClick={() => router.push('/evaluate')}
-          className={`h-full flex items-center border-b-[3px] transition ${
+        <Link
+          href="/evaluate"
+          className={`flex h-full items-center border-b-2 transition ${
             isEvaluateActive
-              ? 'text-[#FF7900] border-[#FF7900]'
-              : 'text-white border-transparent hover:text-[#FF7900]'
+              ? 'border-[#FF7900] text-[#FF7900]'
+              : 'border-transparent text-white hover:text-[#FF7900]'
           }`}
         >
           Évaluer un talent
-        </button>
+        </Link>
       </nav>
-
-      <div className="text-right leading-snug">
-        <p className="text-sm font-bold text-white">Admin ODC</p>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="text-xs text-gray-300 hover:text-[#FF7900] transition"
-        >
-          Se déconnecter
-        </button>
-      </div>
     </header>
   );
 }
