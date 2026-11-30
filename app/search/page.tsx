@@ -193,37 +193,21 @@ function SearchContent() {
       <OdcNavbar />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {/* En-tête */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-[#FF7900] flex items-end p-1.5 text-white font-bold text-[10px] leading-none select-none flex-shrink-0 mt-1">
-              orange
-            </div>
-            <div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
-                Annuaire des Talents ODC
-              </h1>
-              <p className="text-sm text-gray-600 mt-1">
-                Explorez les profils 360°, compétences et pitchs des talents de la promotion.
-              </p>
-            </div>
-          </div>
+        {/* Actions */}
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <Link
+            href="/evaluate?mode=create"
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-900 bg-white hover:border-[#FF7900] hover:text-[#FF7900] text-gray-900 text-sm font-bold transition"
+          >
+            + Ajouter un talent
+          </Link>
 
-          <div className="flex flex-wrap items-center gap-3 self-start">
-            <Link
-              href="/evaluate?mode=create"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-900 bg-white hover:border-[#FF7900] hover:text-[#FF7900] text-gray-900 text-sm font-bold transition"
-            >
-              + Ajouter un talent
-            </Link>
-
-            <Link
-              href="/evaluate"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#FF7900] hover:bg-[#e56d00] text-white text-sm font-bold transition"
-            >
-              + Évaluer un talent
-            </Link>
-          </div>
+          <Link
+            href="/evaluate"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#FF7900] hover:bg-[#e56d00] text-white text-sm font-bold transition"
+          >
+            + Évaluer un talent
+          </Link>
         </div>
 
         {/* Barre de recherche + Filtre bilingue */}
