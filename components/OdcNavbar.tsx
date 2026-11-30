@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface OdcNavbarProps {
-  forceActive?: 'search' | 'map' | 'evaluate';
+  forceActive?: 'search' | 'map' | 'cartographie' | 'evaluate';
 }
 
 export default function OdcNavbar({ forceActive }: OdcNavbarProps) {
   const pathname = usePathname();
 
   const isSearchActive = forceActive === 'search' || pathname?.startsWith('/search');
-  const isMapActive = forceActive === 'map' || pathname?.startsWith('/talent');
+  const isMapActive =
+    forceActive === 'map' || forceActive === 'cartographie' || pathname?.startsWith('/talent');
   const isEvaluateActive = forceActive === 'evaluate' || pathname?.startsWith('/evaluate');
 
   return (
