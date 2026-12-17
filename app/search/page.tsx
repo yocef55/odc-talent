@@ -1,8 +1,11 @@
 'use client';
 
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@supabase/supabase-js';
 import OdcNavbar from '@/components/OdcNavbar';
+import ExcelImportModal from '@/components/ExcelImportModal';
 
 interface TalentItem {
   id: string | number;
@@ -11,7 +14,16 @@ interface TalentItem {
   bio?: string;
   is_bilingual?: boolean;
   tags?: string[];
+  created_at?: string;
 }
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  '';
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 const STOP_WORDS = new Set([
   'je',
@@ -101,6 +113,7 @@ function getVisiblePages(currentPage: number, totalPages: number): (number | 'el
 }
 
 function SearchContent() {
+  const router = useRouter();
   const [talents, setTalents] = useState<TalentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -108,45 +121,49 @@ function SearchContent() {
   const [appliedQuery, setAppliedQuery] = useState('');
   const [bilingualOnly, setBilingualOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const pageSize = 12;
 
-  useEffect(() => {
-    let active = true;
+  const fetchTalents = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
 
-    const fetchTalents = async () => {
-      try {
-        setLoading(true);
-        setError('');
-        const res = await fetch('/api/evaluate', { cache: 'no-store' });
-        const json = await res.json();
+      let { data, error: dbError } = await supabase
+        .from('talents')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .range(0, 4999);
 
-        if (!active) return;
-
-        if (!res.ok || json?.success === false) {
-          throw new Error(json?.error || 'Impossible de charger les talents.');
-        }
-
-        const list: TalentItem[] = Array.isArray(json?.talents)
-          ? json.talents
-          : Array.isArray(json)
-          ? json
-          : [];
-
-        setTalents(list);
-      } catch (err: any) {
-        if (!active) return;
-        setError(err?.message || 'Erreur lors du chargement des talents.');
-      } finally {
-        if (active) setLoading(false);
+      if (dbError && dbError.message.toLowerCase().includes('created_at')) {
+        const fallback = await supabase
+          .from('talents')
+          .select('*')
+          .range(0, 4999);
+        data = fallback.data;
+        dbError = fallback.error;
       }
-    };
 
-    fetchTalents();
-    return () => {
-      active = false;
-    };
+      if (dbError) {
+        throw new Error(dbError.message);
+      }
+
+      setTalents(Array.isArray(data) ? data : []);
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors du chargement des talents.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchTalents();
+  }, [fetchTalents]);
 
   const filteredTalents = useMemo(() => {
     const keywords = extractKeywords(appliedQuery);
@@ -188,6 +205,12 @@ function SearchContent() {
     setCurrentPage(1);
   };
 
+  const handleImportSuccess = async () => {
+    setCurrentPage(1);
+    await fetchTalents();
+    router.refresh();
+  };
+
   return (
     <div className="min-h-screen bg-white text-gray-900">
       <OdcNavbar />
@@ -195,6 +218,14 @@ function SearchContent() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => setIsImportOpen(true)}
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 bg-gray-50 hover:border-[#FF7900] hover:text-[#FF7900] text-gray-900 text-sm font-bold transition"
+          >
+            Importer Excel
+          </button>
+
           <Link
             href="/evaluate?mode=create"
             className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-900 bg-white hover:border-[#FF7900] hover:text-[#FF7900] text-gray-900 text-sm font-bold transition"
@@ -392,6 +423,12 @@ function SearchContent() {
           </nav>
         )}
       </main>
+
+      <ExcelImportModal
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onSuccess={handleImportSuccess}
+      />
     </div>
   );
 }

@@ -1,18 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
 interface VideoPitchFormProps {
   talentId: string;
   initialUrl?: string | null;
+  onSaved?: (newUrl: string | null) => void;
 }
 
-export default function VideoPitchForm({ talentId, initialUrl }: VideoPitchFormProps) {
+export default function VideoPitchForm({
+  talentId,
+  initialUrl,
+  onSaved,
+}: VideoPitchFormProps) {
   const router = useRouter();
   const [url, setUrl] = useState(initialUrl ?? "");
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [status, setStatus] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -20,21 +28,40 @@ export default function VideoPitchForm({ talentId, initialUrl }: VideoPitchFormP
     setStatus(null);
 
     try {
+      const normalizedUrl = url.trim() === "" ? null : url.trim();
+
       const res = await fetch("/api/talent/pitch", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           talent_id: talentId,
-          video_pitch_url: url.trim() === "" ? null : url.trim(),
+          video_pitch_url: normalizedUrl,
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Erreur lors de l'enregistrement du pitch vidéo");
+      const rawText = await res.text();
+      let data: { success?: boolean; error?: string; video_pitch_url?: string | null } = {};
+
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(
+            `Réponse non-JSON du serveur (HTTP ${res.status}) : ${rawText.slice(0, 150)}`
+          );
+        }
       }
 
+      if (!res.ok || data.success === false) {
+        throw new Error(
+          data.error ||
+            `Erreur lors de l'enregistrement du pitch vidéo (HTTP ${res.status})`
+        );
+      }
+
+      const savedUrl = data.video_pitch_url ?? normalizedUrl;
       setStatus({ type: "success", text: "Pitch vidéo mis à jour." });
+      onSaved?.(savedUrl);
       router.refresh();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Erreur inconnue";
@@ -45,7 +72,10 @@ export default function VideoPitchForm({ talentId, initialUrl }: VideoPitchFormP
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+    <form
+      onSubmit={handleSubmit}
+      className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center"
+    >
       <input
         type="url"
         value={url}

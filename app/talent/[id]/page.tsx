@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { createClient } from '@supabase/supabase-js';
 import OdcNavbar from '@/components/OdcNavbar';
 import VideoPitchPlayer from '@/components/VideoPitchPlayer';
 import VideoPitchForm from '@/components/VideoPitchForm';
@@ -26,7 +27,16 @@ interface TalentRecord {
   pitch_text?: string;
   video_pitch_url?: string | null;
   badges?: { title: string; date: string }[];
+  created_at?: string;
 }
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  '';
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 function normalizeId(val: unknown): string {
   return String(val ?? '').trim().toLowerCase();
@@ -235,32 +245,37 @@ function Talent360Content() {
         setLoading(true);
         setNotice('');
 
-        const res = await fetch(`/api/evaluate?t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-            Pragma: 'no-cache',
-          },
-        });
-        const text = await res.text();
-        const json = text ? JSON.parse(text) : {};
+        let directTalent: TalentRecord | null = null;
+        if (resolvedId) {
+          const { data: singleRow, error: singleErr } = await supabase
+            .from('talents')
+            .select('*')
+            .eq('id', resolvedId)
+            .maybeSingle();
 
-        if (!active) return;
+          if (!singleErr && singleRow) {
+            directTalent = singleRow as TalentRecord;
+          }
+        }
 
-        const list: TalentRecord[] = Array.isArray(json)
-          ? json
-          : Array.isArray(json?.talents)
-          ? json.talents
-          : Array.isArray(json?.data)
-          ? json.data
+        const { data: rowsData } = await supabase
+          .from('talents')
+          .select('*')
+          .range(0, 4999);
+
+        const list: TalentRecord[] = Array.isArray(rowsData)
+          ? (rowsData as TalentRecord[])
           : [];
 
+        if (!active) return;
         setTalentsList(list);
 
         const targetNorm = normalizeId(resolvedId);
-        const found = targetNorm
+        const foundInList = targetNorm
           ? list.find((item) => normalizeId(item?.id) === targetNorm)
           : undefined;
+
+        const found = directTalent || foundInList;
 
         if (found) {
           setTalent(found);
@@ -281,7 +296,7 @@ function Talent360Content() {
             attendance_rate: 90,
           });
           setNotice(
-            `Identifiant "${resolvedId}" non trouvé (HTTP ${res.status}, ${list.length} profil(s) reçu(s), success=${String(json?.success)}) — affichage des valeurs par défaut.`
+            `Identifiant "${resolvedId}" non trouvé dans la table talents (${list.length} profil(s) chargés) — affichage des valeurs par défaut.`
           );
         }
       } catch (err: any) {
@@ -329,6 +344,10 @@ function Talent360Content() {
     () => (talent ? build360Profile(talent, String(resolvedId)) : null),
     [talent, resolvedId]
   );
+
+  const handlePitchSaved = (newUrl: string | null) => {
+    setTalent((prev) => (prev ? { ...prev, video_pitch_url: newUrl } : prev));
+  };
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
@@ -610,6 +629,7 @@ function Talent360Content() {
                   <VideoPitchForm
                     talentId={profile.id}
                     initialUrl={profile.videoPitchUrl}
+                    onSaved={handlePitchSaved}
                   />
                 </div>
               </section>
