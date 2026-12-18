@@ -737,14 +737,14 @@ export default function TrainerTestsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-black">
+    <div className="min-h-screen bg-[#F5F5F5] text-black">
       <OdcNavbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <div className="bg-white p-6 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="bg-white p-6 border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="px-2.5 py-1 bg-[#FF7900] text-black text-xs font-bold">
-              Espace Formateur ODC
+            <span className="inline-block px-2.5 py-0.5 bg-[#FF7900] text-black text-xs font-bold">
+              Espace Formateur — Évaluations &amp; Résultats
             </span>
             <h1 className="text-2xl font-bold text-black mt-2">
               Générateur automatique de tests &amp; Résultats
@@ -756,12 +756,6 @@ export default function TrainerTestsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              href="#resultats-apprenants"
-              className="px-4 py-2.5 bg-[#FF7900] hover:bg-[#e56d00] text-black text-xs font-bold rounded-none transition"
-            >
-              Voir les résultats ({submissions.length})
-            </a>
             <input
               ref={excelInputRef}
               type="file"
@@ -774,8 +768,14 @@ export default function TrainerTestsPage() {
               onClick={() => excelInputRef.current?.click()}
               className="px-4 py-2.5 border border-black bg-white hover:bg-gray-100 text-xs font-bold text-black rounded-none transition cursor-pointer"
             >
-              + Importer bénéficiaires (Excel)
+              + Importer bénéficiaires
             </button>
+            <a
+              href="#resultats-apprenants"
+              className="px-4 py-2.5 bg-[#FF7900] hover:bg-[#e56d00] text-black text-xs font-bold rounded-none transition"
+            >
+              Tests &amp; Résultats ({submissions.length}) →
+            </a>
           </div>
         </div>
 
@@ -783,7 +783,7 @@ export default function TrainerTestsPage() {
           onSubmit={handleGenerate}
           className="grid grid-cols-1 lg:grid-cols-2 gap-6"
         >
-          <div className="bg-white p-6 border border-gray-200 space-y-4">
+          <div className="bg-white p-6 border border-gray-300 space-y-4">
             <h2 className="text-base font-bold text-black">
               1. Paramètres du test IA
             </h2>
@@ -797,7 +797,7 @@ export default function TrainerTestsPage() {
                 list="themes-suggestions"
                 value={theme}
                 onChange={(e) => setTheme(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 text-xs font-bold text-black rounded-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 bg-white text-xs font-bold text-black rounded-none"
               />
               <datalist id="themes-suggestions">
                 {THEMES.map((t) => (
@@ -815,7 +815,7 @@ export default function TrainerTestsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={`ex: Test fin de module ${theme}`}
-                className="w-full px-3.5 py-2.5 border border-gray-300 text-xs text-black rounded-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 bg-white text-xs text-black rounded-none"
               />
             </div>
 
@@ -845,7 +845,7 @@ export default function TrainerTestsPage() {
                   max={15}
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 text-xs font-bold text-black rounded-none"
+                  className="w-full px-3.5 py-2.5 border border-gray-300 bg-white text-xs font-bold text-black rounded-none"
                 />
               </div>
             </div>
@@ -859,12 +859,12 @@ export default function TrainerTestsPage() {
                 value={trainerName}
                 onChange={(e) => setTrainerName(e.target.value)}
                 placeholder="Nom du formateur"
-                className="w-full px-3.5 py-2.5 border border-gray-300 text-xs text-black rounded-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 bg-white text-xs text-black rounded-none"
               />
             </div>
 
             {error && (
-              <div className="p-3 bg-red-50 border border-red-300 text-xs font-bold text-red-800 rounded-none">
+              <div className="p-3 bg-gray-100 border border-black text-xs font-bold text-black rounded-none">
                 {error}
               </div>
             )}
@@ -880,7 +880,7 @@ export default function TrainerTestsPage() {
             </button>
           </div>
 
-          <div className="bg-white p-6 border-2 border-black space-y-4">
+          <div className="bg-white p-6 border border-gray-300 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-black">
                 2. Bénéficiaires de la session ({selectedIds.length} sélectionnés)
@@ -910,14 +910,13 @@ export default function TrainerTestsPage() {
               value={searchTalent}
               onChange={(e) => setSearchTalent(e.target.value)}
               placeholder="Filtrer par nom, email, téléphone, lieu ou promotion..."
-              className="w-full px-3.5 py-2 border border-gray-300 text-xs text-black rounded-none"
+              className="w-full px-3.5 py-2 border border-gray-300 bg-white text-xs text-black rounded-none"
             />
 
-            <div className="max-h-72 overflow-y-auto divide-y divide-gray-200 border border-gray-200">
+            <div className="max-h-72 overflow-y-auto divide-y divide-gray-200 border border-gray-300 bg-gray-50/40">
               {filteredBeneficiaries.length === 0 ? (
                 <p className="p-6 text-center text-xs text-gray-500">
-                  Aucun bénéficiaire chargé. Cliquez sur + Importer
-                  bénéficiaires (Excel).
+                  Aucun bénéficiaire chargé. Cliquez sur + Importer bénéficiaires.
                 </p>
               ) : (
                 filteredBeneficiaries.map((t) => {
@@ -926,7 +925,7 @@ export default function TrainerTestsPage() {
                   return (
                     <label
                       key={tid}
-                      className="flex items-center justify-between gap-3 p-2.5 hover:bg-orange-50/50 cursor-pointer text-xs"
+                      className="flex items-center justify-between gap-3 p-2.5 bg-white hover:bg-gray-100 cursor-pointer text-xs"
                     >
                       <div className="flex items-center gap-2.5">
                         <input
@@ -957,7 +956,7 @@ export default function TrainerTestsPage() {
           </div>
         </form>
 
-        <div className="bg-white p-6 border border-gray-200 space-y-4">
+        <div className="bg-white p-6 border border-gray-300 space-y-4">
           <h2 className="text-base font-bold text-black">
             Liens uniques générés à partager
           </h2>
@@ -966,8 +965,8 @@ export default function TrainerTestsPage() {
             <div
               className={`p-3 border text-xs font-bold ${
                 inviteFeedback.type === "success"
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-900"
-                  : "bg-red-50 border-red-300 text-red-800"
+                  ? "bg-gray-100 border-black text-black"
+                  : "bg-gray-100 border-[#FF7900] text-black"
               }`}
             >
               {inviteFeedback.message}
@@ -979,7 +978,7 @@ export default function TrainerTestsPage() {
               Aucun test généré pour le moment.
             </p>
           ) : (
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 border-t border-gray-200">
               {createdList.map((item) => (
                 <div
                   key={item.id}
@@ -992,7 +991,7 @@ export default function TrainerTestsPage() {
                     <span className="text-xs font-bold text-black">
                       {item.title}
                     </span>
-                    <p className="text-xs font-mono text-gray-800 mt-1 break-all">
+                    <p className="text-xs font-mono text-gray-700 mt-1 break-all">
                       {getShareUrl(item.code)}
                     </p>
                   </div>
@@ -1002,7 +1001,7 @@ export default function TrainerTestsPage() {
                       type="button"
                       disabled={sendingCode === item.code}
                       onClick={() => sendInviteEmail(item)}
-                      className="px-3.5 py-2 bg-black hover:bg-gray-900 disabled:opacity-50 text-white text-xs font-bold rounded-none transition cursor-pointer"
+                      className="px-3.5 py-2 border border-black bg-white hover:bg-gray-100 disabled:opacity-50 text-black text-xs font-bold rounded-none transition cursor-pointer"
                     >
                       {sendingCode === item.code
                         ? "Envoi..."
@@ -1023,7 +1022,7 @@ export default function TrainerTestsPage() {
                     <button
                       type="button"
                       onClick={() => copyLink(item.code)}
-                      className="px-3.5 py-2 border border-black bg-white hover:bg-gray-100 text-black text-xs font-bold rounded-none transition cursor-pointer"
+                      className="px-3.5 py-2 border border-gray-300 bg-gray-50 hover:bg-gray-100 text-black text-xs font-bold rounded-none transition cursor-pointer"
                     >
                       {copiedCode === item.code
                         ? "Lien copié !"
@@ -1038,7 +1037,7 @@ export default function TrainerTestsPage() {
 
         <div
           id="resultats-apprenants"
-          className="bg-white p-6 border border-gray-200 space-y-5"
+          className="bg-white p-6 border border-gray-300 space-y-5"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1074,6 +1073,21 @@ export default function TrainerTestsPage() {
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold text-gray-600 mr-1">
+              Critères :
+            </span>
+            <span className="px-2 py-0.5 bg-[#FF7900] text-black text-[11px] font-bold">
+              {level}
+            </span>
+            <span className="px-2 py-0.5 bg-gray-100 border border-gray-300 text-black text-[11px] font-bold">
+              {questionCount} questions
+            </span>
+            <span className="px-2 py-0.5 bg-gray-100 border border-gray-300 text-black text-[11px] font-bold">
+              {enrichedResults.length} résultats
+            </span>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-black mb-1">
@@ -1102,7 +1116,7 @@ export default function TrainerTestsPage() {
                 value={resultSearch}
                 onChange={(e) => setResultSearch(e.target.value)}
                 placeholder="Nom, email, téléphone, promotion, lieu ou niveau..."
-                className="w-full px-3.5 py-2 border border-gray-300 text-xs text-black rounded-none"
+                className="w-full px-3.5 py-2 border border-gray-300 bg-white text-xs text-black rounded-none"
               />
             </div>
           </div>
@@ -1112,9 +1126,9 @@ export default function TrainerTestsPage() {
               Aucune soumission trouvée pour ce filtre.
             </p>
           ) : (
-            <div className="overflow-x-auto border border-gray-200">
+            <div className="overflow-x-auto border border-gray-300">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-gray-100 border-b border-gray-200 text-black font-bold">
+                <thead className="bg-gray-100 border-b border-gray-300 text-black font-bold">
                   <tr>
                     <th className="p-3">Bénéficiaire</th>
                     <th className="p-3">Contact</th>
@@ -1125,7 +1139,7 @@ export default function TrainerTestsPage() {
                     <th className="p-3 text-right">Profil</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-200 bg-white">
                   {enrichedResults.map((r) => (
                     <tr key={r.id} className="hover:bg-gray-50">
                       <td className="p-3">
@@ -1166,7 +1180,7 @@ export default function TrainerTestsPage() {
                         </span>
                       </td>
                       <td className="p-3">
-                        <span className="px-2.5 py-1 bg-black text-white text-[11px] font-bold">
+                        <span className="px-2.5 py-1 bg-gray-100 border border-gray-300 text-black text-[11px] font-bold">
                           {r.level}
                         </span>
                       </td>
@@ -1238,7 +1252,10 @@ export default function TrainerTestsPage() {
             ) : (
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 {Object.entries(fetchedTalentDetail).map(([k, v]) => (
-                  <div key={k} className="p-2.5 border border-gray-200">
+                  <div
+                    key={k}
+                    className="p-2.5 border border-gray-200 bg-gray-50/50"
+                  >
                     <dt className="font-bold text-gray-500">
                       {formatFieldLabel(k)}
                     </dt>
@@ -1257,7 +1274,7 @@ export default function TrainerTestsPage() {
               {zoomedTalentSubmissions.map((s) => (
                 <div
                   key={s.id}
-                  className="p-3 border border-gray-200 flex items-center justify-between text-xs"
+                  className="p-3 border border-gray-200 bg-gray-50 flex items-center justify-between text-xs"
                 >
                   <span className="font-bold">
                     {s.assessmentTitle} ({s.assessmentTheme})

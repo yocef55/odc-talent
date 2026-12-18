@@ -36,7 +36,6 @@ const QUICK_PROMPTS = [
   "Talents Full Stack",
 ];
 
-// Champs techniques masqués ou déjà mis en avant dans l'en-tête / les sections dédiées
 const EXCLUDED_EXTRA_KEYS = new Set([
   "id",
   "profile_id",
@@ -231,7 +230,6 @@ export default function TalentSearchPage() {
     XLSX.writeFile(wb, "recherche_talents_admin.xlsx");
   };
 
-  // Préparation des données propres pour la modale Zoom
   const zoomedSkills = zoomedTalent ? parseSkillsList(zoomedTalent.skills) : [];
   const zoomedMatchedKeywords = zoomedTalent?.matched_keywords?.filter(Boolean) ?? [];
   const zoomedCityOrLocation = zoomedTalent
@@ -258,13 +256,13 @@ export default function TalentSearchPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-gray-50 text-black">
+    <div className="min-h-screen bg-[#F5F5F5] text-black">
       <OdcNavbar />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="bg-white p-6 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white p-6 border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="px-2.5 py-1 bg-[#FF7900] text-black text-xs font-bold">
+            <span className="inline-block px-2.5 py-0.5 bg-[#FF7900] text-black text-xs font-bold">
               Espace Admin — Qualification &amp; Matching
             </span>
             <h1 className="text-2xl font-bold text-black mt-2">
@@ -293,7 +291,7 @@ export default function TalentSearchPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white p-6 border border-gray-200 space-y-4"
+          className="bg-white p-6 border border-gray-300 space-y-4"
         >
           <label className="block text-xs font-bold text-black">
             Prompt de recherche Admin
@@ -303,7 +301,7 @@ export default function TalentSearchPage() {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Ex: Trouve des talents full stack ou front end qui maîtrisent React..."
-            className="w-full px-4 py-3 border border-gray-300 text-sm text-black rounded-none"
+            className="w-full px-4 py-3 border border-gray-300 bg-white text-sm text-black rounded-none focus:outline-none focus:border-black"
           />
 
           <div className="flex flex-wrap items-center gap-2">
@@ -318,7 +316,7 @@ export default function TalentSearchPage() {
                   setPrompt(qp);
                   runSearch(qp);
                 }}
-                className="px-3 py-1.5 border border-gray-300 hover:border-black bg-gray-50 text-[11px] font-bold text-black rounded-none transition"
+                className="px-3 py-1.5 border border-gray-300 hover:border-black bg-white hover:bg-gray-100 text-[11px] font-bold text-black rounded-none transition cursor-pointer"
               >
                 {qp}
               </button>
@@ -326,7 +324,7 @@ export default function TalentSearchPage() {
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-300 text-xs font-bold text-red-800 rounded-none">
+            <div className="p-3 bg-gray-100 border border-black text-xs font-bold text-black rounded-none">
               {error}
             </div>
           )}
@@ -334,14 +332,14 @@ export default function TalentSearchPage() {
           <button
             type="submit"
             disabled={searching}
-            className="px-6 py-3.5 bg-[#FF7900] hover:bg-[#e56d00] disabled:opacity-50 text-black text-xs font-bold rounded-none transition"
+            className="px-6 py-3.5 bg-[#FF7900] hover:bg-[#e56d00] disabled:opacity-50 text-black text-xs font-bold rounded-none transition cursor-pointer"
           >
             {searching ? "Analyse du prompt et recherche..." : "Lancer la recherche →"}
           </button>
         </form>
 
         {hasSearched && (
-          <div className="bg-white p-6 border border-gray-200 space-y-4">
+          <div className="bg-white p-6 border border-gray-300 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-base font-bold text-black">
@@ -352,10 +350,14 @@ export default function TalentSearchPage() {
                 )}
                 {keywords.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {keywords.map((kw) => (
+                    {keywords.map((kw, idx) => (
                       <span
-                        key={kw}
-                        className="px-2 py-0.5 bg-[#FF7900] text-black text-[10px] font-bold"
+                        key={`${kw}-${idx}`}
+                        className={
+                          idx < 8
+                            ? "px-2 py-0.5 bg-[#FF7900] text-black text-[10px] font-bold"
+                            : "px-2 py-0.5 bg-gray-100 border border-gray-300 text-black text-[10px] font-bold"
+                        }
                       >
                         {kw}
                       </span>
@@ -368,7 +370,7 @@ export default function TalentSearchPage() {
                 type="button"
                 onClick={handleExportExcel}
                 disabled={results.length === 0}
-                className="px-4 py-2.5 bg-[#FF7900] hover:bg-[#e56d00] disabled:opacity-40 text-black text-xs font-bold rounded-none transition shrink-0"
+                className="px-4 py-2.5 bg-[#FF7900] hover:bg-[#e56d00] disabled:opacity-40 text-black text-xs font-bold rounded-none transition shrink-0 cursor-pointer"
               >
                 Exporter Excel
               </button>
@@ -379,9 +381,9 @@ export default function TalentSearchPage() {
                 Aucun talent trouvé pour ce prompt. Assurez-vous qu&apos;un bénéficiaire a réussi un test (score ≥ 65/100) sur le thème correspondant ou que ses compétences/spécialités correspondent.
               </p>
             ) : (
-              <div className="overflow-x-auto border border-gray-200">
+              <div className="overflow-x-auto border border-gray-300">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-gray-100 border-b border-gray-200 text-black font-bold">
+                  <thead className="bg-gray-100 border-b border-gray-300 text-black font-bold">
                     <tr>
                       <th className="p-3">Talent</th>
                       <th className="p-3">Profil qualifié &amp; Compétences</th>
@@ -391,7 +393,7 @@ export default function TalentSearchPage() {
                       <th className="p-3 text-right">Profil</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody className="divide-y divide-gray-200 bg-white">
                     {results.map((t) => (
                       <tr key={t.id} className="hover:bg-gray-50">
                         <td className="p-3">
@@ -437,7 +439,7 @@ export default function TalentSearchPage() {
                                 {t.best_test_score} / 100
                               </span>
                               {t.best_test_level && (
-                                <span className="ml-1.5 px-2 py-0.5 bg-black text-white text-[10px] font-bold">
+                                <span className="ml-1.5 px-2 py-0.5 bg-gray-100 border border-gray-300 text-black text-[10px] font-bold">
                                   {t.best_test_level}
                                 </span>
                               )}
@@ -474,24 +476,23 @@ export default function TalentSearchPage() {
           onClick={() => setZoomedTalent(null)}
         >
           <div
-            className="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto border-2 border-black shadow-2xl p-6 space-y-6 rounded-none"
+            className="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-black shadow-2xl p-6 space-y-6 rounded-none"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* En-tête synthétique */}
-            <div className="flex items-start justify-between gap-4 border-b border-gray-200 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-gray-300 pb-4">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2.5 py-0.5 bg-[#FF7900] text-black text-[11px] font-bold uppercase">
                     Profil Talent
                   </span>
                   {zoomedTalent.qualified_role && (
-                    <span className="px-2.5 py-0.5 bg-black text-white text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 bg-gray-100 border border-gray-300 text-black text-[11px] font-bold">
                       {zoomedTalent.qualified_role}
                     </span>
                   )}
                   {zoomedTalent.best_test_score !== null &&
                     zoomedTalent.best_test_score !== undefined && (
-                      <span className="px-2.5 py-0.5 border border-black text-black text-[11px] font-bold">
+                      <span className="px-2.5 py-0.5 border border-black bg-white text-black text-[11px] font-bold">
                         Test : {zoomedTalent.best_test_score}/100
                         {zoomedTalent.best_test_level
                           ? ` (${zoomedTalent.best_test_level})`
@@ -511,7 +512,8 @@ export default function TalentSearchPage() {
 
                 {zoomedTalent.specialty && (
                   <p className="text-xs font-semibold text-gray-600">
-                    Spécialité : <span className="text-black">{zoomedTalent.specialty}</span>
+                    Spécialité :{" "}
+                    <span className="text-black">{zoomedTalent.specialty}</span>
                   </p>
                 )}
               </div>
@@ -519,13 +521,12 @@ export default function TalentSearchPage() {
               <button
                 type="button"
                 onClick={() => setZoomedTalent(null)}
-                className="px-3 py-1.5 border border-black bg-white hover:bg-black hover:text-white text-xs font-bold text-black rounded-none transition cursor-pointer shrink-0"
+                className="px-3 py-1.5 border border-black bg-white hover:bg-gray-100 text-xs font-bold text-black rounded-none transition cursor-pointer shrink-0"
               >
                 Fermer ✕
               </button>
             </div>
 
-            {/* Bloc 1 : Coordonnées & Parcours (uniquement les champs renseignés) */}
             {zoomedContactItems.length > 0 && (
               <section className="space-y-2.5">
                 <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-gray-500">
@@ -535,7 +536,7 @@ export default function TalentSearchPage() {
                   {zoomedContactItems.map((item) => (
                     <div
                       key={item.label}
-                      className="p-3 bg-gray-50 border border-gray-200"
+                      className="p-3 bg-gray-50 border border-gray-300"
                     >
                       <p className="text-[10px] font-bold uppercase text-gray-500">
                         {item.label}
@@ -565,7 +566,6 @@ export default function TalentSearchPage() {
               </section>
             )}
 
-            {/* Bloc 2 : Compétences & Mots-clés matchés */}
             {(zoomedSkills.length > 0 || zoomedMatchedKeywords.length > 0) && (
               <section className="space-y-3">
                 <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-gray-500">
@@ -573,7 +573,7 @@ export default function TalentSearchPage() {
                 </h4>
 
                 {zoomedSkills.length > 0 && (
-                  <div className="p-3 bg-gray-50 border border-gray-200 space-y-2">
+                  <div className="p-3 bg-gray-50 border border-gray-300 space-y-2">
                     <p className="text-[10px] font-bold uppercase text-gray-500">
                       Compétences validées
                     </p>
@@ -581,7 +581,7 @@ export default function TalentSearchPage() {
                       {zoomedSkills.map((skill) => (
                         <span
                           key={skill}
-                          className="px-2.5 py-1 bg-black text-white text-[11px] font-bold"
+                          className="px-2.5 py-1 bg-gray-100 border border-gray-300 text-black text-[11px] font-bold"
                         >
                           {skill}
                         </span>
@@ -591,7 +591,7 @@ export default function TalentSearchPage() {
                 )}
 
                 {zoomedMatchedKeywords.length > 0 && (
-                  <div className="p-3 bg-orange-50/60 border border-[#FF7900]/40 space-y-2">
+                  <div className="p-3 bg-gray-50 border border-gray-300 space-y-2">
                     <p className="text-[10px] font-bold uppercase text-gray-700">
                       Critères correspondants au prompt
                     </p>
@@ -610,7 +610,6 @@ export default function TalentSearchPage() {
               </section>
             )}
 
-            {/* Bloc 3 : Autres informations renseignées (aucun champ vide) */}
             {zoomedExtraEntries.length > 0 && (
               <section className="space-y-2.5">
                 <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-gray-500">
@@ -626,7 +625,7 @@ export default function TalentSearchPage() {
                     return (
                       <div
                         key={key}
-                        className="p-3 bg-gray-50 border border-gray-200"
+                        className="p-3 bg-gray-50 border border-gray-300"
                       >
                         <p className="text-[10px] font-bold uppercase text-gray-500">
                           {formatFieldLabel(key)}
