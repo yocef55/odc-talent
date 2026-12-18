@@ -10,6 +10,8 @@ interface TalentProfile {
   full_name?: string | null;
   first_name?: string | null;
   last_name?: string | null;
+  prenom?: string | null;
+  nom?: string | null;
   gender?: string | null;
   age_range?: string | null;
   socio_category?: string | null;
@@ -74,6 +76,8 @@ function formatFieldLabel(key: string): string {
     full_name: "Nom complet",
     first_name: "Prénom",
     last_name: "Nom de famille",
+    prenom: "Prénom",
+    nom: "Nom de famille",
     gender: "Genre",
     age_range: "Tranche d'âge",
     socio_category: "Catégorie socio-professionnelle",
@@ -108,11 +112,24 @@ function formatFieldValue(key: string, value: unknown): string {
   return String(value);
 }
 
-function getTalentDisplayName(t?: Partial<TalentProfile> | null): string {
-  if (!t) return "";
-  const full = String(t.full_name || "").trim();
+function getTalentDisplayName(
+  t?: Partial<TalentProfile> | null,
+  fallbackEmail?: string | null,
+  fallbackFullName?: string | null
+): string {
+  const first = String(t?.first_name ?? t?.prenom ?? "").trim();
+  const last = String(t?.last_name ?? t?.nom ?? "").trim();
+
+  if (first && last) return `${first} ${last}`;
+  if (first || last) return first || last;
+
+  const full = String(t?.full_name || fallbackFullName || "").trim();
   if (full) return full;
-  return `${String(t.first_name || "").trim()} ${String(t.last_name || "").trim()}`.trim();
+
+  const email = String(t?.email || fallbackEmail || "").trim();
+  if (email) return email;
+
+  return "";
 }
 
 export default function TrainerTestsPage() {
@@ -177,9 +194,36 @@ export default function TrainerTestsPage() {
             .range(0, 9999),
         ]);
 
-      if (Array.isArray(subData)) setSubmissions(subData as SubmissionRow[]);
+      const subs = Array.isArray(subData) ? (subData as SubmissionRow[]) : [];
+      const baseTalents = Array.isArray(tData) ? (tData as TalentProfile[]) : [];
+
+      const knownIds = new Set(
+        baseTalents.map((t) => String(t.id).trim().toLowerCase())
+      );
+      const missingIds = Array.from(
+        new Set(
+          subs
+            .map((s) => String(s.talent_id || "").trim())
+            .filter(
+              (id) => UUID_REGEX.test(id) && !knownIds.has(id.toLowerCase())
+            )
+        )
+      );
+
+      let extraTalents: TalentProfile[] = [];
+      if (missingIds.length > 0) {
+        const { data: extraData } = await supabase
+          .from("talents")
+          .select("*")
+          .in("id", missingIds);
+        if (Array.isArray(extraData)) {
+          extraTalents = extraData as TalentProfile[];
+        }
+      }
+
+      setSubmissions(subs);
       if (Array.isArray(aData)) setCreatedList(aData as CreatedAssessment[]);
-      if (Array.isArray(tData)) setDbTalents(tData as TalentProfile[]);
+      setDbTalents([...baseTalents, ...extraTalents]);
     } finally {
       clearTimeout(timer);
       setLoadingResults(false);
@@ -195,7 +239,8 @@ export default function TrainerTestsPage() {
     const emailMap = new Map<string, TalentProfile>();
 
     for (const t of [...dbTalents, ...sessionBeneficiaries]) {
-      idMap.set(String(t.id), t);
+      const idKey = String(t.id).trim().toLowerCase();
+      if (idKey) idMap.set(idKey, t);
       const email = String(t.email || "").trim().toLowerCase();
       if (email && (!emailMap.has(email) || UUID_REGEX.test(String(t.id)))) {
         emailMap.set(email, t);
@@ -335,6 +380,8 @@ export default function TrainerTestsPage() {
           const b = emailToBeneficiary.get(email)!;
           return {
             full_name: getTalentDisplayName(b) || email,
+            first_name: b.first_name || null,
+            last_name: b.last_name || null,
             email,
             phone: b.phone ? String(b.phone).trim() : null,
             promo: b.promo ? String(b.promo).trim() : null,
@@ -390,9 +437,9 @@ export default function TrainerTestsPage() {
   };
 
   const openTalentZoom = async (talentId: string) => {
-    const cleanId = String(talentId);
+    const cleanId = String(talentId).trim();
     setZoomedTalentId(cleanId);
-    const localMatch = talentMap.get(cleanId) || null;
+    const localMatch = talentMap.get(cleanId.toLowerCase()) || null;
     setFetchedTalentDetail(localMatch);
 
     setLoadingZoomedTalent(true);
@@ -432,14 +479,13 @@ export default function TrainerTestsPage() {
       .map((sub) => {
         const assessment = assessmentMap.get(String(sub.assessment_id));
         const subEmail = String(sub.talent_email || "").trim().toLowerCase();
+        const talentIdKey = String(sub.talent_id || "").trim().toLowerCase();
         const talent =
-          talentMap.get(String(sub.talent_id)) ||
+          talentMap.get(talentIdKey) ||
           (subEmail ? talentByEmailMap.get(subEmail) : undefined);
 
         const resolvedName =
-          getTalentDisplayName(talent) ||
-          String(sub.full_name || "").trim() ||
-          String(talent?.email || sub.talent_email || "").trim() ||
+          getTalentDisplayName(talent, sub.talent_email, sub.full_name) ||
           String(talent?.phone || "").trim() ||
           `Apprenant #${String(sub.talent_id || sub.id).slice(0, 8)}`;
 
@@ -495,8 +541,9 @@ export default function TrainerTestsPage() {
 
   const zoomedTalentSubmissions = useMemo(() => {
     if (!zoomedTalentId) return [];
+    const target = zoomedTalentId.trim().toLowerCase();
     return submissions
-      .filter((s) => String(s.talent_id) === String(zoomedTalentId))
+      .filter((s) => String(s.talent_id).trim().toLowerCase() === target)
       .map((s) => {
         const a = assessmentMap.get(String(s.assessment_id));
         return {
@@ -641,7 +688,7 @@ export default function TrainerTestsPage() {
         data = JSON.parse(rawText);
       } catch {
         throw new Error(
-          `Réponse non-JSON (${res.status} ${res.statusText}) sur /api/tests/send-invite. Vérifiez que la route existe et n'est pas bloquée par l'auth.`
+          `Réponse non-JSON (${res.status} ${res.statusText}) sur /api/test/send-invite.`
         );
       }
 
@@ -667,7 +714,7 @@ export default function TrainerTestsPage() {
 
   const handleExportExcel = () => {
     const rowsToExport = enrichedResults.map((r) => ({
-      Apprenant: r.talentName,
+      Beneficiaire: r.talentName,
       Email: r.talentEmail,
       Telephone: r.talentPhone,
       Promotion: r.talentPromo,
